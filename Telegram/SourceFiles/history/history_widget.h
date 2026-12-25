@@ -212,6 +212,8 @@ public:
 	bool confirmSendingFiles(not_null<const QMimeData*> data);
 
 	void takeScreenshot();
+	void takeAreaScreenshot();
+	void sendScreenshotImage(const QImage &image);
 
 	void updateControlsVisibility();
 	void updateControlsGeometry();

@@ -449,7 +449,11 @@ def runStages():
             error('Unknown argument: ' + arg)
     count = len(stages)
     index = 0
+    skipStages = [x for x in os.environ.get('SKIP_STAGES', '').split(',') if x]
     for stage in stages:
+        if stage['name'] in skipStages:
+            print('[skip] ' + stage['name'], flush=True)
+            continue
         if len(onlyStages) > 0 and not stage['name'] in onlyStages:
             continue
         stageEnvironment = modifiedEnv
@@ -1702,7 +1706,8 @@ mac:
         -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \
         -DCMAKE_PREFIX_PATH="$USED_PREFIX" \
         -DQT_NO_HANDLE_APPLE_SINGLE_ARCH_CROSS_COMPILING=ON \
-        -DQT_SYNC_HEADERS_AT_CONFIGURE_TIME=ON
+        -DQT_SYNC_HEADERS_AT_CONFIGURE_TIME=ON \
+        -DQT_NO_XCODE_MIN_VERSION_CHECK=ON
 
     cmake --build .
     cmake --install .

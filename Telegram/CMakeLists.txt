@@ -1471,6 +1471,8 @@ PRIVATE
     history/history_view_timed_video.h
     history/history_widget.cpp
     history/history_widget.h
+    history/history_screenshot_editor.cpp
+    history/history_screenshot_editor.h
     history/history_widget_ai_rewrite.cpp
     info/bot/earn/info_bot_earn_list.cpp
     info/bot/earn/info_bot_earn_list.h

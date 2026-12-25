@@ -822,6 +822,18 @@ void MainMenu::setupMenu() {
 		}
 		history->takeScreenshot();
 	});
+	addAction(
+		rpl::single(u"Screenshot area to chat"_q),
+		{}
+	)->setClickedCallback([=] {
+		controller->window().hideSettingsAndLayer();
+		const auto history = controller->content()->history();
+		if (!history || !history->peer()) {
+			controller->showToast(u"Open a chat first to send a screenshot."_q);
+			return;
+		}
+		history->takeAreaScreenshot();
+	});
 
 	addAction(
 		tr::lng_menu_settings(),

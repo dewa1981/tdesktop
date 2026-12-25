@@ -142,6 +142,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_item.h"
 #include "history/history_item_components.h"
 #include "history/history_item_helpers.h" // GetErrorForSending.
+#include "history/history_screenshot_editor.h"
 #include "history/history_streamed_drafts.h"
 #include "history/history_unread_things.h"
 #include "history/history_view_pull_to_next_channel.h"
@@ -7012,13 +7013,60 @@ void HistoryWidget::takeScreenshot() {
 	if (!_peer || !_canSendMessages) {
 		return;
 	}
-	const auto screen = QGuiApplication::primaryScreen();
+	const auto screen = QGuiApplication::screenAt(QCursor::pos())
+		? QGuiApplication::screenAt(QCursor::pos())
+		: QGuiApplication::primaryScreen();
 	if (!screen) {
 		return;
 	}
 	const auto pixmap = screen->grabWindow(0);
 	if (pixmap.isNull()) {
 		controller()->showToast(u"Could not capture the screen."_q);
+		return;
+	}
+	auto image = pixmap.toImage();
+	image.setDevicePixelRatio(1.);
+	auto edited = QImage();
+	if (!HistoryScreenshot::Edit(window(), image, &edited)) {
+		return;
+	}
+	sendScreenshotImage(edited);
+}
+
+void HistoryWidget::takeAreaScreenshot() {
+	if (!_peer || !_canSendMessages) {
+		return;
+	}
+	const auto screen = QGuiApplication::screenAt(QCursor::pos())
+		? QGuiApplication::screenAt(QCursor::pos())
+		: QGuiApplication::primaryScreen();
+	if (!screen) {
+		return;
+	}
+	const auto pixmap = screen->grabWindow(0);
+	if (pixmap.isNull()) {
+		controller()->showToast(u"Could not capture the screen."_q);
+		return;
+	}
+	auto image = pixmap.toImage();
+	image.setDevicePixelRatio(1.);
+	auto cropped = QImage();
+	if (!HistoryScreenshot::SelectArea(
+			this,
+			screen->geometry(),
+			image,
+			&cropped)) {
+		return;
+	}
+	auto edited = QImage();
+	if (!HistoryScreenshot::Edit(window(), cropped, &edited)) {
+		return;
+	}
+	sendScreenshotImage(edited);
+}
+
+void HistoryWidget::sendScreenshotImage(const QImage &image) {
+	if (image.isNull()) {
 		return;
 	}
 	auto dir = QDir(QDir::tempPath() + u"/tdesktop-screenshots"_q);
@@ -7029,7 +7077,7 @@ void HistoryWidget::takeScreenshot() {
 		+ QDateTime::currentDateTime().toString(u"yyyyMMdd-HHmmss"_q)
 		+ u".png"_q;
 	const auto path = dir.filePath(name);
-	if (!pixmap.save(path, "PNG")) {
+	if (!image.save(path, "PNG")) {
 		controller()->showToast(u"Could not save the screenshot."_q);
 		return;
 	}

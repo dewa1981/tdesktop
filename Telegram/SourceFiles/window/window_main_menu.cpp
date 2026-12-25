@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_session.h"
 #include "data/data_stories.h"
 #include "data/data_user.h"
+#include "history/history_widget.h"
 #include "info/profile/info_profile_badge.h"
 #include "info/profile/info_profile_emoji_status_panel.h"
 #include "info/stories/info_stories_widget.h"
@@ -808,6 +809,19 @@ void MainMenu::setupMenu() {
 			_controller->session().supportTemplates().reload();
 		});
 	}
+	addAction(
+		rpl::single(u"Screenshot to chat"_q),
+		{}
+	)->setClickedCallback([=] {
+		controller->window().hideSettingsAndLayer();
+		const auto history = controller->content()->history();
+		if (!history || !history->peer()) {
+			controller->showToast(u"Open a chat first to send a screenshot."_q);
+			return;
+		}
+		history->takeScreenshot();
+	});
+
 	addAction(
 		tr::lng_menu_settings(),
 		{ &st::menuIconSettings }

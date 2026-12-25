@@ -516,6 +516,10 @@ MainWidget::~MainWidget() {
 	}
 }
 
+HistoryWidget *MainWidget::history() const {
+	return _history.get();
+}
+
 Main::Session &MainWidget::session() const {
 	return _controller->session();
 }

@@ -211,6 +211,8 @@ public:
 	bool confirmSendingFiles(const QStringList &files);
 	bool confirmSendingFiles(not_null<const QMimeData*> data);
 
+	void takeScreenshot();
+
 	void updateControlsVisibility();
 	void updateControlsGeometry();
 

@@ -235,6 +235,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QWindow>
 #include <QtCore/QMimeData>
+#include <QtCore/QDir>
+#include <QtCore/QDateTime>
+#include <QtGui/QGuiApplication>
+#include <QtGui/QScreen>
 
 namespace {
 
@@ -7002,6 +7006,34 @@ void HistoryWidget::chooseAttach(
 		filter,
 		callbackOnResult,
 		nullptr);
+}
+
+void HistoryWidget::takeScreenshot() {
+	if (!_peer || !_canSendMessages) {
+		return;
+	}
+	const auto screen = QGuiApplication::primaryScreen();
+	if (!screen) {
+		return;
+	}
+	const auto pixmap = screen->grabWindow(0);
+	if (pixmap.isNull()) {
+		controller()->showToast(u"Could not capture the screen."_q);
+		return;
+	}
+	auto dir = QDir(QDir::tempPath() + u"/tdesktop-screenshots"_q);
+	if (!dir.exists()) {
+		QDir().mkpath(dir.absolutePath());
+	}
+	const auto name = u"screenshot-"_q
+		+ QDateTime::currentDateTime().toString(u"yyyyMMdd-HHmmss"_q)
+		+ u".png"_q;
+	const auto path = dir.filePath(name);
+	if (!pixmap.save(path, "PNG")) {
+		controller()->showToast(u"Could not save the screenshot."_q);
+		return;
+	}
+	confirmSendingFiles(QStringList{ path });
 }
 
 void HistoryWidget::sendButtonClicked() {
